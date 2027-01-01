@@ -160,3 +160,12 @@ test('self-registration provisions server-owned membership with source-scoped Co
   const adminFlow = resources.UserPoolClient.Properties.ExplicitAuthFlows.find(flow => typeof flow === 'object');
   assert.equal(adminFlow['Fn::If'][0], 'IsNonProduction', 'Only dev/test may enable the IAM-only administrative smoke flow');
 });
+
+test('only production continuously polls the import queue', () => {
+  const mapping = resources.ImportWorkerFunction.Properties.Events.ImportQueue.Properties;
+  for (const stage of ['dev', 'test', 'prod']) {
+    assert.equal(domainValue(mapping.Enabled, stage), stage === 'prod', stage);
+  }
+  assert.deepEqual(mapping.Queue, { 'Fn::GetAtt': ['ImportsQueue', 'Arn'] });
+  assert.ok(!Object.values(resources).some(r => /^(AWS::CloudWatch::|AWS::Logs::MetricFilter|AWS::WAFv2::WebACL)/.test(r.Type)));
+});
