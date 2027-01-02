@@ -75,3 +75,11 @@ El incremento de evaluación añade `/app/plan`, `/app/plantillas`, `/app/equipo
 El cupo cuenta eventos no archivados y personas activas, incluido propietario y auditor. No se permite bajar a un plan menor que el uso actual. El piloto conserva sus derechos básicos y no adquiere una cuota comercial nueva. Un cierre limita movimientos financieros nuevos; su fotografía no cambia si después crece la lista. Archivo/reapertura conservan historia; si hay una transición pendiente, usa «Reanudar reapertura» con la operación original. Los cierres históricos se pueden consultar/exportar después de un downgrade. Las organizaciones administrativas antiguas sin base de plazas verificada requieren migración antes de Equipo; no se infiere propietario de un rol heredado.
 
 La evaluación no exige tarjeta ni activa cargos futuros. Los [tiers](PLANES.md) completaron development → testing, los smokes AWS y la aceptación con la cuenta del propietario en `d752d26`. La promoción a main y producción en `saldoevento.zooberiahsystems.com` está aprobada; falta su ejecución y comprobante de producción. Invitaciones autoservicio, auditoría universal, precios, derechos por periodo y facturación tienen tareas posteriores. Stripe continúa desactivado; no se ofrece un SLA, retención perpetua ni integración bancaria.
+
+## Ventanas de pruebas con SQS
+
+El lector de ImportsQueue queda pausado en dev y test. En prod se mantiene activo. Los objetos y mensajes siguen sujetos a las políticas de retención, por lo que debe abrirse la ventana antes de cargar datos.
+
+1. Confirmar el ambiente, la cuenta y la región. Obtener la cola del stack y verificar en Lambda que el origen SQS y la función correspondan al mismo ambiente.
+2. Antes de la prueba, habilitar temporalmente esa asociación en la consola de Lambda. Esperar a que su estado sea Enabled y probar con datos sintéticos.
+3. Al terminar, bloquear nuevas cargas de prueba y verificar que no haya mensajes pendientes, en vuelo o con retraso ni fallos por resolver en la cola de mensajes fallidos. Deshabilitar la asociación y comprobar el estado Disabled. No esperar al siguiente despliegue para restaurarlo porque CloudFormation puede omitir recursos sin cambios.

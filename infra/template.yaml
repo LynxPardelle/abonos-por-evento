@@ -1003,6 +1003,8 @@ Resources:
         ImportQueue:
           Type: SQS
           Properties:
+            Enabled:
+              Fn::If: [IsProduction, true, false]
             Queue:
               Fn::GetAtt:
                 - ImportsQueue
